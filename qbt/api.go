@@ -1038,7 +1038,7 @@ func (c *Client) GetCategories() (categories Categories, err error) {
 	if err != nil {
 		return categories, err
 	}
-	if err := json.NewDecoder(resp.Body).Decode(&categories); err != nil {
+	if err := json.NewDecoder(resp.Body).Decode(&categories.Category); err != nil {
 		return categories, err
 	}
 	return categories, nil
