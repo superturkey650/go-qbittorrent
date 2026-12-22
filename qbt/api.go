@@ -183,6 +183,7 @@ func (c *Client) postMultipartData(endpoint string, opts map[string]string) (*ht
 func (c *Client) postMultipartFile(endpoint string, fileName string, opts map[string]string) (*http.Response, error) {
 	var buffer bytes.Buffer
 	writer := multipart.NewWriter(&buffer)
+	defer writer.Close()
 
 	// open the file for reading
 	file, err := os.Open(fileName)
@@ -193,14 +194,16 @@ func (c *Client) postMultipartFile(endpoint string, fileName string, opts map[st
 	// so we can still copy its contents
 	defer file.Close()
 
+	// write the options to the buffer
+	if err := writeOptions(writer, opts); err != nil {
+		return nil, fmt.Errorf("error writing options: %w", err)
+	}
+
 	// create form for writing the file to and give it the filename
 	formWriter, err := writer.CreateFormFile("torrents", path.Base(fileName))
 	if err != nil {
 		return nil, fmt.Errorf("error adding file: %w", err)
 	}
-
-	// write the options to the buffer
-	writeOptions(writer, opts)
 
 	// copy the file contents into the form
 	if _, err = io.Copy(formWriter, file); err != nil {
